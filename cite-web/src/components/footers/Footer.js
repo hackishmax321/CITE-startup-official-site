@@ -105,12 +105,12 @@ export default function Footer() {
             >
               Terms
             </Link>
-            <Link
+            {/* <Link
               href="#home"
               className="text-xs font-medium text-primary transition hover:text-accent"
             >
               Back to Top ↑
-            </Link>
+            </Link> */}
           </div>
         </div>
       </div>

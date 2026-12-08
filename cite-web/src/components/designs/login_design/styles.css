@@ -1,0 +1,153 @@
+.brain-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(87, 3, 54, 0.8),
+      transparent 60%
+    ),
+    #022e30;
+}
+
+/* ---------- ambient glows ---------- */
+.brain-canvas__ambient {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(60px);
+  pointer-events: none;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+}
+
+.brain-canvas__ambient--teal {
+  width: 70%;
+  height: 70%;
+  left: -15%;
+  top: -10%;
+  background: radial-gradient(
+    circle,
+    rgba(56, 232, 210, 0.55),
+    rgba(101, 255, 217, 0.15) 55%,
+    transparent 75%
+  );
+  animation: brainAmbientFloat 9s ease-in-out infinite alternate;
+}
+
+.brain-canvas__ambient--blue {
+  width: 65%;
+  height: 65%;
+  right: -12%;
+  bottom: -12%;
+  background: radial-gradient(
+    circle,
+    rgba(22, 139, 255, 0.55),
+    rgba(54, 207, 255, 0.15) 55%,
+    transparent 75%
+  );
+  animation: brainAmbientFloat 11s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes brainAmbientFloat {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(2%, 3%, 0) scale(1.08); }
+}
+
+/* ---------- cursor glow ---------- */
+.brain-canvas__cursor-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(101, 255, 217, 0.35),
+    rgba(56, 232, 210, 0.12) 45%,
+    transparent 70%
+  );
+  filter: blur(30px);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transition: left 0.05s linear, top 0.05s linear;
+  will-change: left, top;
+  z-index: 1;
+}
+
+/* ---------- gif wrapper with parallax ---------- */
+.brain-canvas__gif-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+  transform-style: preserve-3d;
+  z-index: 2;
+}
+
+.brain-canvas__gif {
+  max-width: 88%;
+  max-height: 88%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+
+  /* Blend the GIF into the dark panel a bit more naturally */
+  filter:
+    drop-shadow(0 0 18px rgba(56, 232, 210, 0.35))
+    drop-shadow(0 0 42px rgba(22, 139, 255, 0.25))
+    brightness(1.05)
+    contrast(1.05);
+
+  /* Preserve GIF crispness */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ---------- overlays ---------- */
+.brain-canvas__scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02) 0px,
+    rgba(255, 255, 255, 0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+  z-index: 3;
+}
+
+.brain-canvas__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 45%,
+    rgba(3, 11, 24, 0.55) 85%,
+    rgba(3, 11, 24, 0.85) 100%
+  );
+  z-index: 4;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .brain-canvas__ambient {
+    animation: none;
+  }
+  .brain-canvas__gif-wrap {
+    transform: none !important;
+  }
+}

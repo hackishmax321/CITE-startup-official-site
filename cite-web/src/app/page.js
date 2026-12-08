@@ -11,6 +11,7 @@ import AboutUs from "@/components/sections/AboutUs";
 import ContactUs from "@/components/sections/ContactUs";
 import AuthModal from "@/components/forms/AuthModal";
 import { useState } from "react";
+import BackToTop from "@/components/navigations/back_to_top/BackToTop";
 
 
 
@@ -21,6 +22,8 @@ export default function Home() {
     <main className="overflow-hidden bg-background text-foreground">
 
         {/* <AuthModal open={open} onClose={() => setOpen(false)} defaultMode="login" /> */}
+
+        <BackToTop />
 
       {/* =================================
       

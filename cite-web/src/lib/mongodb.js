@@ -1,4 +1,3 @@
-
 import { MongoClient } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
@@ -16,12 +15,17 @@ if (process.env.NODE_ENV === "development") {
     client = new MongoClient(uri);
     global._mongoClientPromise = client.connect();
   }
-
   clientPromise = global._mongoClientPromise;
 } else {
   client = new MongoClient(uri);
   clientPromise = client.connect();
 }
+
+export const mongoClient = client;
+
+// `mongodbAdapter` needs a Db instance. `db()` from the MongoClient
+// returns a Db synchronously (no await needed), so we can export it directly.
+export const db = client.db(dbName);
 
 export async function getDb() {
   const connectedClient = await clientPromise;

@@ -1,0 +1,129 @@
+.back-to-top {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 60;
+
+  display: grid;
+  place-items: center;
+
+  width: 56px;
+  height: 56px;
+  padding: 0;
+
+  border-radius: 999px;
+  border: 1px solid rgba(56, 232, 210, 0.25);
+
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      rgba(56, 232, 210, 0.18),
+      transparent 60%
+    ),
+    rgba(7, 22, 41, 0.85);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  color: var(--primary);
+  cursor: pointer;
+
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  pointer-events: none;
+
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    background-color 0.35s ease;
+
+  box-shadow:
+    0 0 0 0 rgba(56, 232, 210, 0),
+    0 10px 30px rgba(3, 11, 24, 0.6);
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* hover — brighten glow + lift */
+.back-to-top.is-visible:hover {
+  border-color: rgba(101, 255, 217, 0.65);
+  color: var(--accent);
+  box-shadow:
+    0 0 18px rgba(56, 232, 210, 0.45),
+    0 0 40px rgba(22, 139, 255, 0.25),
+    0 14px 40px rgba(3, 11, 24, 0.75);
+}
+
+.back-to-top.is-visible:active {
+  transform: translateY(0) scale(0.96);
+  border-color: var(--primary-active);
+}
+
+/* focus ring for a11y */
+.back-to-top:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* ---------- ring svg ---------- */
+.back-to-top__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.back-to-top__track {
+  stroke: rgba(56, 232, 210, 0.14);
+}
+
+.back-to-top__progress {
+  stroke: var(--primary);
+  filter: drop-shadow(0 0 6px rgba(56, 232, 210, 0.6));
+  transition: stroke-dashoffset 0.15s linear;
+}
+
+/* subtle accent pulse on hover */
+.back-to-top.is-visible:hover .back-to-top__progress {
+  stroke: var(--accent);
+  filter: drop-shadow(0 0 10px rgba(101, 255, 217, 0.9));
+}
+
+/* ---------- arrow ---------- */
+.back-to-top__icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.back-to-top.is-visible:hover .back-to-top__icon {
+  transform: translateY(-2px);
+}
+
+/* small screens */
+@media (max-width: 640px) {
+  .back-to-top {
+    right: 1rem;
+    bottom: 1rem;
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top,
+  .back-to-top__icon,
+  .back-to-top__progress {
+    transition: none;
+  }
+}

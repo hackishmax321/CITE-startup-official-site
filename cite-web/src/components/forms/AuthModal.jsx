@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Mail, Lock, User, Eye, EyeOff, ArrowRight, CheckCircle2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import BrainCanvas from "../designs/login_design/BrainCanvas";
 import './forms.css'
-import GlowSparks from "../designs/hero_design/GlowSparks";
 import CenteredGlowSparks from "../designs/hero_design/CenterGlowSpark";
+import { authClient} from "@/lib/auth-client";
+import { registerSchema } from "@/lib/validations/user";
+import BrainAnimateCanvas from "../designs/login_design/BrainAnimateCanvas";
+import CiteLogo from "../designs/logo_design/CiteLogo";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -25,8 +29,15 @@ export default function AuthModal({ open, onClose, defaultMode = "login" }) {
   const panelRef = useRef(null);
   const firstFocusRef = useRef(null);
   const leftSideRef = useRef(null);
+  const router = useRouter();
 
   // Reset on open
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => firstFocusRef.current?.focus(), 60);
+    return () => clearTimeout(t);
+  }, [mode, open]);
+
   useEffect(() => {
     if (open) {
       setMode(defaultMode);
@@ -88,37 +99,91 @@ export default function AuthModal({ open, onClose, defaultMode = "login" }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setLoading(true);
+    // setLoading(true);
     setStatus("");
     setMessage("");
 
     const fd = new FormData(event.currentTarget);
     const payload = Object.fromEntries(fd.entries());
 
-    if (mode === "register" && payload.password !== payload.confirmPassword) {
-      setStatus("error");
-      setMessage("Passwords do not match.");
+    // Honeypot — silently reject bots
+    if (payload.website) {
       setLoading(false);
       return;
     }
+    setLoading(true);
 
     try {
-      const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+      if (mode === "login") {
+        const { error } = await authClient.signIn.email({
+          email: String(payload.email || "").trim(),
+          password: String(payload.password || ""),
+          rememberMe: Boolean(payload.remember),
+        });
+
+        if (error) {
+          setStatus("error");
+          setMessage(error.message || "Invalid email or password.");
+          return;
+        }
+
+        setStatus("success");
+        setMessage("Signed in! Redirecting…");
+
+        // Small delay so the user sees the success state
+        setTimeout(() => {
+          router.push("/dashboard");
+          router.refresh();
+          onClose?.();
+        }, 700);
+        return;
+      }
+
+      // ---------- REGISTER ----------
+      if (payload.password !== payload.confirmPassword) {
+        setStatus("error");
+        setMessage("Passwords do not match.");
+        return;
+      }
+
+      const validation = registerSchema.safeParse({
+        name: String(payload.name || "").trim(),
+        email: String(payload.email || "").trim(),
+        password: String(payload.password || ""),
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.message || "Something went wrong.");
+
+      if (!validation.success) {
+        setStatus("error");
+        setMessage(validation.error.issues[0].message);
+        return;
+      }
+
+      const { error } = await authClient.signUp.email({
+        name: validation.data.name,
+        email: validation.data.email,
+        password: validation.data.password,
+        // Note: role is NOT sent — server assigns "viewer" by default.
+      });
+
+      if (error) {
+        setStatus("error");
+        setMessage(error.message || "Registration failed.");
+        return;
+      }
 
       setStatus("success");
-      setMessage(result.message || (mode === "login" ? "Logged in!" : "Account created!"));
+      setMessage("Account created! Redirecting to sign in…");
       event.currentTarget.reset();
-      setTimeout(() => onClose?.(), 1200);
+
+      setTimeout(() => {
+        // Public sign-up does not auto-sign-in (autoSignIn: false)
+        setMode("login");
+        setStatus("");
+        setMessage("");
+      }, 1400);
     } catch (err) {
       setStatus("error");
-      setMessage(err.message || "Something went wrong.");
+      setMessage(err?.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -203,27 +268,26 @@ export default function AuthModal({ open, onClose, defaultMode = "login" }) {
 
               {/* 3D Brain Canvas */}
               <div className="absolute inset-0 z-10">
-                <BrainCanvas mouseX={mouseX} mouseY={mouseY} />
+                {/* <BrainCanvas mouseX={mouseX} mouseY={mouseY} /> */}
+                <BrainAnimateCanvas mouseX={mouseX} mouseY={mouseY}/>
               </div>
 
               {/* Content overlay */}
               <div className="relative z-20 flex h-full flex-col justify-between p-8 pointer-events-none">
                 <div>
                   <div className="flex items-center gap-2">
-                    <div className="grid h-9 w-9 place-items-center rounded-lg bg-black/20 text-white font-black">
+                    <div className="grid h-9 w-9 place-items-center rounded-lg bg-white/20 text-white font-black">
                       ◆
                     </div>
-                    <span className="text-lg font-bold tracking-tight text-[var(--on-primary)]">
-                      CITE.
-                    </span>
+                    <CiteLogo size="ts" />
                   </div>
 
-                  <h2 className="mt-10 text-3xl font-bold leading-tight text-[var(--on-primary)]">
+                  <h2 className="mt-10 text-3xl font-bold leading-tight text-white">
                     {mode === "login"
-                      ? "Welcome back to your dashboard."
-                      : "Start your journey with us today."}
+                      ? "Your Innovation Hub Is Ready."
+                      : "Where Brilliant Minds Meet Intelligent Technology."}
                   </h2>
-                  <p className="mt-3 text-sm text-black/70">
+                  <p className="mt-3 text-sm text-white/90">
                     {mode === "login"
                       ? "Sign in to manage your projects, messages, and reports."
                       : "Create a free account and get instant access to all features."}
@@ -231,13 +295,14 @@ export default function AuthModal({ open, onClose, defaultMode = "login" }) {
                 </div>
 
                 {/* Mode switch on left */}
-                <div className="mt-10 inline-flex self-start rounded-full border border-black/10 bg-black/10 p-1 text-xs font-semibold pointer-events-auto backdrop-blur-sm">
+                <div className="mt-10 inline-flex self-start rounded-full border border-black/10 bg-white/40 p-1 text-xs font-semibold pointer-events-auto backdrop-blur-sm">
                   <button
                     type="button"
                     onClick={() => {
                       setMode("login");
                       setStatus("");
                       setMessage("");
+                      setLoading(false);
                     }}
                     className={`rounded-full px-4 py-1.5 transition ${
                       mode === "login"
@@ -358,8 +423,8 @@ export default function AuthModal({ open, onClose, defaultMode = "login" }) {
                       name="password"
                       type={showPassword ? "text" : "password"}
                       required
-                      minLength={8}
-                      placeholder="••••••••"
+                      minLength={12}
+                      placeholder="••••••••••••"
                       className="auth-input pr-10"
                       style={{paddingLeft: 40}}
                       autoComplete={mode === "login" ? "current-password" : "new-password"}
@@ -392,8 +457,8 @@ export default function AuthModal({ open, onClose, defaultMode = "login" }) {
                             name="confirmPassword"
                             type={showConfirm ? "text" : "password"}
                             required
-                            minLength={8}
-                            placeholder="••••••••"
+                            minLength={12}
+                            placeholder="••••••••••••"
                             className="auth-input pr-10"
                             style={{paddingLeft: 40}}
                             autoComplete="new-password"
@@ -449,7 +514,13 @@ export default function AuthModal({ open, onClose, defaultMode = "login" }) {
                   onMouseEnter={(e) => (e.currentTarget.style.background = "var(--primary-hover)")}
                   onMouseLeave={(e) => (e.currentTarget.style.background = "var(--primary)")}
                 >
-                  {loading ? "Please wait..." : mode === "login" ? "Sign in" : "Create account"}
+                  {loading
+                    ? mode === "login"
+                      ? "Signing in..."
+                      : "Creating account..."
+                    : mode === "login"
+                      ? "Sign in"
+                      : "Create account"}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </button>
 

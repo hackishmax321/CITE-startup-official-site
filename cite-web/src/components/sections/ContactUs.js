@@ -79,7 +79,7 @@ function ContactUs() {
           viewport={{ once: true, amount: 0.4 }}
         >
           <motion.div variants={buttonVariant}>
-            <Link href="mailto:hello@smartdev.lk" className="btn btn-primary">
+            <Link href="/contact" className="btn btn-primary">
               Contact SmartDev →
             </Link>
           </motion.div>
