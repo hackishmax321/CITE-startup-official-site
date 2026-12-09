@@ -1,7 +1,7 @@
 
 import { getDb } from "@/lib/mongodb";
 
-export const runtime = "nodejs";
+// export const runtime = "nodejs";
 
 export async function GET(request, { params }) {
   try {

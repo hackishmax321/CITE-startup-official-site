@@ -4,7 +4,7 @@ import { getAdminSession } from "@/lib/admin";
 import { createUniqueSlug } from "@/lib/slug";
 import { projectSchema } from "@/lib/validations/project";
 
-export const runtime = "nodejs";
+// export const runtime = "nodejs";
 
 export async function POST(request) {
   try {
