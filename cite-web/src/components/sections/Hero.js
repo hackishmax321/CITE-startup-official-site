@@ -119,7 +119,7 @@ export default function Hero() {
 
           {/* Hero buttons */}
           <motion.div
-            className="mt-9 flex flex-wrap gap-4"
+            className="relative z-[9999] mt-9 flex flex-wrap gap-4"
             variants={container}
           >
             <motion.div variants={buttonVariant}>
@@ -127,6 +127,7 @@ export default function Hero() {
                 Start a Project →
               </Link>
             </motion.div>
+
             <motion.div variants={buttonVariant}>
               <Link href="#services" className="btn btn-outline">
                 Explore Services

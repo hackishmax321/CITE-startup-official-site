@@ -6,6 +6,7 @@ export const services = [
       "Modern, responsive and SEO-friendly websites designed to establish your online presence and grow your business.",
     tags: ["Business Websites", "Portfolio Websites", "Landing Pages"],
     symbol: "</>",
+    gif: "/3d/neon-ai-web.gif",
     color: "text-secondary",
   },
   {
@@ -15,6 +16,7 @@ export const services = [
       "Practical software solutions that simplify daily operations, improve productivity and support business growth.",
     tags: ["POS Systems", "Management Systems", "Custom Software"],
     symbol: "⌘",
+    gif: "/3d/neon-ai-business.gif",
     color: "text-primary",
   },
   {
@@ -24,6 +26,7 @@ export const services = [
       "Engaging digital experiences with interactive 3D elements and modern web technologies.",
     tags: ["Three.js", "3D Websites", "Creative Experiences"],
     symbol: "◇",
+    gif: "/3d/neon-ai-3d.gif",
     color: "text-highlight",
   },
   {

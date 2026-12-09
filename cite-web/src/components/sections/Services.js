@@ -151,6 +151,7 @@ function ServiceCard({ service, index }) {
   const handleMouseMove = (e) => {
     if (!cardRef.current) return
     const rect = cardRef.current.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
     mouseX.set(e.clientX - rect.left)
     mouseY.set(e.clientY - rect.top)
   }
@@ -164,7 +165,7 @@ function ServiceCard({ service, index }) {
       ref={cardRef}
       variants={cardVariant}
       onMouseMove={handleMouseMove}
-      className={`theme-card group relative overflow-hidden p-8 transition duration-300 hover:-translate-y-1 hover:border-border-hover ${
+      className={`theme-card group relative flex h-full flex-col overflow-hidden p-6 sm:p-8 transition duration-300 hover:-translate-y-1 hover:border-border-hover ${
         isFeatured ? "md:col-span-2 md:row-span-1" : ""
       }`}
     >
@@ -179,9 +180,10 @@ function ServiceCard({ service, index }) {
       <span className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b-2 border-l-2 border-primary/0 transition-all duration-300 group-hover:border-primary/70" />
       <span className="pointer-events-none absolute bottom-3 right-3 h-4 w-4 border-b-2 border-r-2 border-primary/0 transition-all duration-300 group-hover:border-primary/70" />
 
+      {/* ---------- TOP: header ---------- */}
       <div className="relative z-10 flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface-elevated text-sm font-bold text-primary">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-elevated text-sm font-bold text-primary">
             {service.number}
           </span>
           {isFeatured && (
@@ -191,7 +193,7 @@ function ServiceCard({ service, index }) {
           )}
         </div>
 
-        <div className="relative">
+        <div className="relative shrink-0">
           <span
             aria-hidden
             className="absolute inset-0 rounded-full bg-primary/20 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100"
@@ -204,24 +206,38 @@ function ServiceCard({ service, index }) {
         </div>
       </div>
 
-      <div className={`relative z-10 ${isFeatured ? "md:mt-10" : "mt-6"}`}>
+      {/* ---------- MIDDLE: title + description + (mobile GIF) ---------- */}
+      <div className={`relative z-10 ${isFeatured ? "mt-5 md:mt-8" : "mt-5"}`}>
         <h3
           className={`font-bold text-foreground transition-colors duration-300 group-hover:text-primary ${
-            isFeatured ? "text-3xl sm:text-4xl" : "text-2xl"
+            isFeatured ? "text-2xl sm:text-3xl md:text-4xl" : "text-xl sm:text-2xl"
           }`}
         >
           {service.title}
         </h3>
         <p
-          className={`mt-4 leading-7 text-muted ${
+          className={`mt-2 leading-7 text-muted ${
             isFeatured ? "max-w-lg text-base" : ""
           }`}
         >
           {service.description}
         </p>
+
+        {/* Mobile-only GIF — contain, no border, no cropping */}
+        {service.gif && (
+          <div className="mt-4 md:hidden">
+            <img
+              src={service.gif}
+              alt={service.gifAlt ?? `${service.title} animation`}
+              loading="lazy"
+              className="w-full max-h-40 object-contain"
+            />
+          </div>
+        )}
       </div>
 
-      <div className="relative z-10 mt-7 flex flex-wrap gap-2">
+      {/* ---------- TAGS ---------- */}
+      <div className="relative z-10 mt-5 flex flex-wrap gap-2">
         {service.tags.map((tag) => (
           <span
             key={tag}
@@ -232,11 +248,12 @@ function ServiceCard({ service, index }) {
         ))}
       </div>
 
-      <div className="relative z-10 mt-8 flex items-center justify-between gap-4">
+      {/* ---------- BOTTOM: footer ---------- */}
+      <div className="relative z-10 mt-auto pt-5 flex items-center justify-between gap-4">
         <div className="relative h-px flex-1 overflow-hidden bg-border">
           <span className="absolute inset-y-0 left-0 w-0 bg-gradient-to-r from-primary to-accent transition-all duration-500 group-hover:w-full" />
         </div>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated text-muted transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-background">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-elevated text-muted transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-background">
           <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>
       </div>
